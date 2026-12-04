@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>墨迹智仿 · InkClone AI — 官方网站（原创作者：岁月在天河）</title>
+  <title>墨迹智仿 · InkClone AI v4.3 公测版 — 官方网站（原创作者：岁月在天河）</title>
   <link rel="icon" href="./favicon.ico" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -283,15 +283,15 @@
         <div class="lg:col-span-6 space-y-6">
           <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full subtle-box text-xs font-medium">
             <span class="w-2 h-2 rounded-full" style="background: var(--accent-vermilion);"></span>
-            <span>新一代小样本手写体 AI 引擎 · 中 / 英 / LaTeX 数学公式全支持</span>
+            <span>v4.3 公测版 · 新增 PDF 打印体一键换手写 · PDF 手写识别 · 同字微差异引擎</span>
           </div>
 
           <h1 class="font-serif-cn text-4xl sm:text-5xl xl:text-[56px] font-black tracking-tight leading-[1.16]">
-            只需 <span style="color: var(--accent-vermilion);">100 字</span>，<br/>AI 复刻你的灵魂笔迹
+            只需 <span style="color: var(--accent-vermilion);">36 字</span>，<br/>AI 复刻你的灵魂笔迹
           </h1>
 
           <p class="text-base sm:text-lg text-muted leading-relaxed max-w-xl">
-            上传一张手写照片或在线书写少量种子字，墨迹智仿通过<strong style="color: var(--text-main);">风格-内容解耦算法</strong>学习你的笔锋倾角与结构习惯，结合同字异形扰动与真实纸笔光影，一键生成极具温度的个人手写文稿与公式笔记。
+            上传一张手写照片或手写 PDF 文档，墨迹智仿通过<strong style="color: var(--text-main);">8 变体微差异引擎</strong>让每个字都拥有细腻差异，支持<strong style="color: var(--text-main);">紧凑/宽大字距切换</strong>与<strong style="color: var(--text-main);">PDF 打印体一键替换手写体</strong>（100% 保留图表、表格与原排版）。
           </p>
 
           <!-- 行动按钮组 -->
@@ -2860,12 +2860,15 @@
         const id = `p${targetPage}_c${charIdx++}`;
         const ov = state.charOverrides[id] || {};
         const lp = ov.seedOffset ? mulberry32(state.randomSeed + ov.seedOffset) : prng;
-        const j = stochastic ? state.style.jitter / 100 : 0;
-        const scX = state.style.aspectRatio * (ov.scale || 1) * (1 + (lp() - 0.5) * 0.1 * j);
-        const scY = (ov.scale || 1) * (1 + (lp() - 0.5) * 0.1 * j);
-        const ang = ((state.style.slant + (ov.slant || 0) + (lp() - 0.5) * 7 * j) * Math.PI) / 180;
-        const dx = ov.dx || 0, dy = (ov.dy || 0) + (lp() - 0.5) * 3 * j;
-        const alpha = Math.max(0.35, Math.min(1, state.style.inkOpacity * (ov.alpha || 1) * (state.penType === 'pencil' ? 0.8 : 1)));
+        const j = stochastic ? Math.max(0.35, state.style.jitter / 100) : 0;
+        // v4.3 Enhanced Micro-Variation: every glyph gets independent subtle scale, aspect, slant, drift & ink pressure
+        const scX = state.style.aspectRatio * (ov.scale || 1) * (1 + (lp() - 0.5) * 0.13 * j);
+        const scY = (ov.scale || 1) * (1 + (lp() - 0.5) * 0.13 * j);
+        const ang = ((state.style.slant + (ov.slant || 0) + (lp() - 0.5) * 8.4 * j) * Math.PI) / 180;
+        const dx = (ov.dx || 0) + (lp() - 0.5) * 1.8 * j;
+        const dy = (ov.dy || 0) + (lp() - 0.5) * 3.8 * j;
+        const pressureVar = stochastic ? (0.87 + lp() * 0.16) : 1.0;
+        const alpha = Math.max(0.35, Math.min(1, state.style.inkOpacity * (ov.alpha || 1) * pressureVar * (state.penType === 'pencil' ? 0.8 : 1)));
 
         const variants = useHybrid && state.glyphBank[ch]?.length ? state.glyphBank[ch] : null;
         let chosen = null, glyphImg = ov.customImg || null, backendGlyph = null;
@@ -3196,5 +3199,6 @@
   <script src="./static/backend_bridge.js"></script>
   <script src="./static/membership_ui.js"></script>
   <script src="./static/enterprise_ui.js"></script>
+  <script src="./static/pdf_studio_ui.js"></script>
 </body>
 </html>

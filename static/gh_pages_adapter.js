@@ -1,15 +1,81 @@
 /**
- * GitHub Pages Static Official Website Adapter for 墨迹智仿 InkClone AI
+ * GitHub Pages Official Website Adapter (v4.3 Public Beta) — 墨迹智仿 InkClone AI
  * Original Work © 2026 岁月在天河 (@1752370874-blip). All Rights Reserved.
+ * Heavy offline engines (PDF Printed-to-Handwriting, Handwritten PDF OCR, Multi-page PDF Export,
+ * 5-View TTA OCR, OpenCV Rectification, GPU Synthesis) guide web visitors to download the Windows Desktop Client.
  */
 (function initGitHubPagesAdapter() {
-  const RELEASE_EXE_URL = "https://github.com/1752370874-blip/InkClone-AI/releases/download/v4.2.0/InkCloneAI_Setup_v4.2.exe";
-  const RELEASE_PAGE_URL = "https://github.com/1752370874-blip/InkClone-AI/releases/tag/v4.2.0";
-  const MEM_KEY = "inkclone_ghpages_membership_v42";
+  window.IS_GH_PAGES_STATIC = true;
+
+  const RELEASE_EXE_URL = "https://github.com/1752370874-blip/InkClone-AI/releases/download/v4.3.0/InkCloneAI_Setup_v4.3.exe";
+  const RELEASE_PAGE_URL = "https://github.com/1752370874-blip/InkClone-AI/releases/tag/v4.3.0";
+  const INSTALLER_FILENAME = "InkCloneAI_Setup_v4.3.exe";
+  const INSTALLER_SIZE_MB = 201.7;
+  const MEM_KEY = "inkclone_ghpages_membership_v43";
   const LEADS_KEY = "inkclone_ghpages_b2b_leads_v1";
   const KEYS_KEY = "inkclone_ghpages_api_keys_v1";
   const PROMO_WINDOW = 24 * 3600;
   let SEEDS_CACHE = null;
+
+  // Sleek "Desktop Client Required" Modal for heavy local AI/PDF features on the static official website
+  function openDesktopRequiredModal(featureTitle = "完整离线 AI / PDF 引擎", featureDesc = "") {
+    let modal = document.getElementById("gh-desktop-required-modal");
+    if (!modal) {
+      modal = document.createElement("div");
+      modal.id = "gh-desktop-required-modal";
+      modal.className = "fixed inset-0 z-[120] hidden items-center justify-center p-4 bg-black/55 backdrop-blur-xs";
+      modal.innerHTML = `
+        <div class="surface-card rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl border-2 relative" style="border-color: var(--accent-vermilion);">
+          <button type="button" id="gh-dr-close" class="absolute top-4 right-4 w-8 h-8 rounded-full btn-ghost text-sm font-bold">✕</button>
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold text-white" style="background:var(--accent-vermilion);">v4.3 公测版 · 客户端专属</span>
+            <span class="text-xs font-semibold text-muted">需下载 Windows 桌面客户端体验</span>
+          </div>
+          <h3 id="gh-dr-title" class="font-serif-cn text-xl font-bold leading-snug">下载客户端解锁完整功能</h3>
+          <p id="gh-dr-desc" class="text-xs sm:text-sm text-muted leading-relaxed"></p>
+
+          <div class="rounded-2xl p-3.5 space-y-1.5 text-xs subtle-box">
+            <div class="font-bold text-main mb-1">💻 Windows 客户端 v4.3 公测版内置完整引擎：</div>
+            <div>✅ <strong>PDF 打印体一键换手写</strong>：100% 保留原有插图、表格边框与排版</div>
+            <div>✅ <strong>PDF 手写文档识别建库</strong>：离线 RapidOCR 识字 + 自动切字入库</div>
+            <div>✅ <strong>8 变体微差异 + 紧凑/宽大字距</strong>：每个字自然微差，支持高清多页 PDF 导出</div>
+            <div>✅ <strong>100% 本地离线运行</strong>：内置 OpenCV 视觉矫正，隐私笔迹永不上传云端</div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-center gap-2.5 pt-1">
+            <a href="${RELEASE_EXE_URL}" class="w-full sm:flex-1 py-3 px-4 rounded-xl btn-vermilion text-xs sm:text-sm font-bold text-center shadow-md">
+              ⬇ 下载 Windows 一键安装包（v4.3 · ${INSTALLER_SIZE_MB} MB）
+            </a>
+            <a href="${RELEASE_PAGE_URL}" target="_blank" class="w-full sm:w-auto py-3 px-4 rounded-xl btn-ghost text-xs font-semibold text-center">
+              查看版本说明
+            </a>
+          </div>
+          <div class="text-[11px] text-center text-muted">
+            当前软件处于 <strong>v4.3 测试阶段</strong>，下载安装包后选择目录即可一键安装使用 · 原创作者：岁月在天河
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+      modal.querySelector("#gh-dr-close").onclick = () => {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      };
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) {
+          modal.classList.add("hidden");
+          modal.classList.remove("flex");
+        }
+      });
+    }
+
+    document.getElementById("gh-dr-title").textContent = `${featureTitle} — 需下载客户端体验`;
+    document.getElementById("gh-dr-desc").textContent =
+      featureDesc ||
+      "为了保护您的手写隐私并提供毫秒级本地算力，该功能已深度集成在 Windows 独立桌面客户端中，网页端仅提供基础在线预览与沙盒体验。";
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
+  }
+  window.openDesktopRequiredModal = openDesktopRequiredModal;
 
   const ENTITLEMENTS = {
     free: {
@@ -94,11 +160,11 @@
 
     if (path === "/api/system/status") {
       return jsonRes({
-        app: "墨迹智仿 · InkClone AI 官方网页版",
-        version: "4.2-Web",
+        app: "墨迹智仿 · InkClone AI 官方网站（v4.3 公测版）",
+        version: "4.3-Web-Beta",
         runtime: {
           cuda_available: false,
-          gpu_name: "Web 官方网站",
+          gpu_name: "Web 官网轻享版",
           vram_gb: 0,
           fontdiffuser_weights_ready: false,
           ocr_ready: true,
@@ -111,19 +177,19 @@
     if (path === "/api/download/windows-client/info") {
       return jsonRes({
         available: true,
-        version: "4.2.0",
-        filename: "InkCloneAI_Setup_v4.2.exe",
-        size_mb: 108.7,
-        sha256_short: "GITHUB-RELEASE",
+        version: "4.3.0-Beta",
+        filename: INSTALLER_FILENAME,
+        size_mb: INSTALLER_SIZE_MB,
+        sha256_short: "RELEASE-v4.3.0",
         download_url: RELEASE_EXE_URL,
         installer: {
-          filename: "InkCloneAI_Setup_v4.2.exe",
-          size_mb: 108.7,
-          sha256_short: "RELEASE-v4.2.0",
+          filename: INSTALLER_FILENAME,
+          size_mb: INSTALLER_SIZE_MB,
+          sha256_short: "RELEASE-v4.3.0",
           download_url: RELEASE_EXE_URL
         },
         portable: null,
-        requirements: "Windows 10 / 11 (64位) · 选目录一键安装 · 100% 离线内置高精度 OCR 与桌面 UI"
+        requirements: "Windows 10 / 11 (64位) · v4.3 公测版 · 选目录一键安装 · 内置 PDF 打印体换手写 / PDF 手写识别 / 离线 OCR"
       });
     }
 
@@ -223,31 +289,66 @@
       return jsonRes({ revoked: true });
     }
 
-    // Desktop-only heavy compute APIs gracefully guide users to download the Windows Installer!
+    // Desktop-exclusive heavy engines: pop up sleek download guide instead of silent failure!
+    const featureNames = {
+      "/api/pdf/replace-handwriting": "PDF 打印体一键替换手写体",
+      "/api/pdf/recognize-handwriting": "PDF 手写文档识别与切字建库",
+      "/api/render/export-pdf": "多页高清 PDF 手写文稿导出",
+      "/api/ocr/": "5 视角 TTA 离线高精度手写识字",
+      "/api/cv/": "OpenCV 四角锚点透视矫正",
+      "/api/profiles/from-sheet": "A4 拍照手写采样表自动建库",
+      "/api/glyphs/synthesize-batch": "Python/GPU 深度风格迁移合成",
+      "/api/render": "后端高清渲染与 CRC32 隐形水印",
+      "/api/b2b/batch-cards": "B 端批量手写感谢卡 ZIP 生产"
+    };
+    let matchedName = "离线高精度 AI / PDF 桌面引擎";
+    for (const [prefix, label] of Object.entries(featureNames)) {
+      if (path.startsWith(prefix)) { matchedName = label; break; }
+    }
+    openDesktopRequiredModal(matchedName);
     return jsonRes({
-      detail: "该离线高精度计算（5视角 TTA OCR / OpenCV 四角矫正 / GPU 风格迁移 / B端批量 ZIP）由本地原生引擎驱动，请下载安装 Windows 客户端（108.7 MB，100% 离线运行）完整体验！"
+      detail: `${matchedName} 需要下载 Windows 桌面客户端（v4.3 公测版）后离线体验！`
     }, 503);
   };
 
-  // Ensure direct download anchors & A4 sheet previews work cleanly on static GitHub Pages
   window.addEventListener("load", () => {
     setTimeout(() => {
       const pill = document.getElementById("backend-status-pill");
       if (pill) {
-        pill.innerHTML = `<span class="w-2 h-2 rounded-full shrink-0" style="background:var(--accent-emerald);"></span><span>官方在线体验版</span>`;
-        pill.title = "墨迹智仿 InkClone AI 官方网站（离线高精度 OCR 与桌面工作台请下载 Windows 客户端）";
+        pill.innerHTML = `<span class="w-2 h-2 rounded-full shrink-0" style="background:var(--accent-emerald);"></span><span>官网 v4.3 公测版</span>`;
+        pill.title = "当前为网页轻享官网，点击下载 Windows 客户端解锁 PDF 换手写与离线 OCR 等完整能力";
       }
-      // Update copyright footer notice clearly
+
+      // Add a clear client-exclusive notice bar at the top of Stage 4 on the static website
+      const stage4 = document.getElementById("stage-4");
+      if (stage4 && !document.getElementById("gh-stage4-banner")) {
+        const banner = document.createElement("div");
+        banner.id = "gh-stage4-banner";
+        banner.className = "rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3 border";
+        banner.style.cssText = "background:rgba(184,59,42,0.08);border-color:rgba(184,59,42,0.32);";
+        banner.innerHTML = `
+          <div class="text-xs leading-relaxed">
+            <strong style="color:var(--accent-vermilion);">💻 桌面客户端专属功能区（v4.3 公测版）</strong>：
+            PDF 打印体一键换手写（保留图表/表格）、PDF 手写识别建库与高清 PDF 导出需在本地离线引擎运行，请下载 Windows 客户端免费体验完整能力！
+          </div>
+          <a href="${RELEASE_EXE_URL}" class="px-4 py-2 rounded-xl btn-vermilion text-xs font-bold shrink-0 shadow-xs">
+            ⬇ 下载 Windows 客户端 v4.3
+          </a>
+        `;
+        stage4.insertBefore(banner, stage4.firstChild);
+      }
+
+      // Footer copyright & beta notice
       const footers = document.querySelectorAll("footer");
       if (footers.length) {
         const f = footers[footers.length - 1];
         const notice = document.createElement("div");
         notice.className = "mt-4 pt-4 border-t text-center text-xs text-muted";
         notice.style.borderColor = "var(--border-ink)";
-        notice.innerHTML = `© 2026 <strong style="color:var(--text-main);">岁月在天河 (<a href="https://github.com/1752370874-blip" target="_blank" class="underline">@1752370874-blip</a>)</strong> 原创作品 · All Rights Reserved · 未经原作者书面许可，严禁窃取、反编译或商用内部代码 · <a href="${RELEASE_PAGE_URL}" target="_blank" class="underline font-semibold" style="color:var(--accent-vermilion);">下载 Windows v4.2 安装包</a>`;
+        notice.innerHTML = `© 2026 <strong style="color:var(--text-main);">岁月在天河 (<a href="https://github.com/1752370874-blip" target="_blank" class="underline">@1752370874-blip</a>)</strong> 原创作品 · All Rights Reserved · 当前处于 v4.3 公测阶段 · 未经原作者书面许可严禁窃取内部代码 · <a href="${RELEASE_PAGE_URL}" target="_blank" class="underline font-semibold" style="color:var(--accent-vermilion);">下载 Windows v4.3 客户端</a>`;
         f.appendChild(notice);
       }
-      // Rewrite local PDF sheet download links on static page to built-in canvas A4 generator
+
       const cardPdf = document.getElementById("seed-card-dl-pdf");
       if (cardPdf) {
         cardPdf.removeAttribute("href");
@@ -255,6 +356,6 @@
         cardPdf.textContent = "⬇ 下载高清 A4 采样纸 (PNG)";
         cardPdf.onclick = (e) => { e.preventDefault(); if (typeof downloadA4Sheet === "function") downloadA4Sheet(); };
       }
-    }, 350);
+    }, 400);
   });
 })();
