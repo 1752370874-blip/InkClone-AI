@@ -441,14 +441,14 @@
     modal.id = 'winDownloadModal';
     modal.className = 'hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4';
     modal.innerHTML = `
-      <div class="surface-card rounded-3xl max-w-lg w-full p-6 space-y-4">
+      <div class="surface-card rounded-3xl max-w-xl w-full p-6 space-y-4">
         <div class="flex items-start justify-between gap-3 border-b pb-3" style="border-color:var(--border-ink);">
           <div>
-            <div class="flex items-center gap-2">
-              <span class="px-2 py-0.5 rounded-md text-[11px] font-bold text-white" style="background:var(--accent-ink);">Windows 原生桌面版</span>
-              <span id="win-dl-ver" class="text-xs font-mono text-muted">v4.2.0</span>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-bold text-white" style="background:var(--accent-ink);">Windows + macOS M芯片双端</span>
+              <span id="win-dl-ver" class="text-xs font-mono text-muted">v4.3.0-Beta</span>
             </div>
-            <h3 class="font-serif-cn text-lg font-bold mt-1">下载 墨迹智仿 InkClone AI 客户端</h3>
+            <h3 class="font-serif-cn text-lg font-bold mt-1">下载 墨迹智仿 InkClone AI 桌面客户端</h3>
           </div>
           <button id="win-dl-close" class="w-8 h-8 rounded-xl btn-ghost text-xs font-bold shrink-0">✕</button>
         </div>
@@ -458,18 +458,24 @@
         </div>
 
         <ul class="space-y-1.5 text-xs text-muted pl-1">
-          <li>✓ <strong>标准安装向导 (.exe)</strong>：下载后双击，自选安装目录一键安装，自动生成桌面图标与卸载程序</li>
-          <li>✓ <strong>原生独立桌面窗口</strong>：基于 Windows Edge WebView2，无需安装 Python，无地址栏干扰</li>
-          <li>✓ <strong>100% 离线本地运行</strong>：内置 OpenCV 矫正 + 5 视角 TTA 离线 RapidOCR，保护笔迹隐私</li>
+          <li>✓ <strong>Windows 版 (.exe)</strong>：双击自选安装目录一键安装，自动生成桌面快捷方式与卸载项</li>
+          <li>✓ <strong>macOS 苹果 M 芯片版 (.dmg)</strong>：原生 ARM64 编译（M1/M2/M3/M4），打开后拖入应用程序即可</li>
+          <li>✓ <strong>100% 离线本地运行</strong>：内置 PDF 打印体换手写、PDF 手写识别、OpenCV 矫正与 RapidOCR</li>
         </ul>
 
-        <div class="space-y-2 pt-1">
+        <div class="space-y-2 pt-1" id="dl-buttons-stack">
           <a id="win-dl-action-btn" href="/api/download/windows-installer" download class="block w-full py-3 rounded-2xl btn-vermilion text-sm font-bold text-center shadow-md">
-            ⬇ 下载标准一键安装包 (.exe)
+            💻 下载 Windows 一键安装包 (.exe)
+          </a>
+          <a id="mac-dl-action-btn" href="/api/download/macos-dmg" download class="hidden block w-full py-3 rounded-2xl text-sm font-bold text-center text-white shadow-md" style="background:#1D1D1F;">
+            🍎 下载 macOS 苹果 M 芯片版 (.dmg · ARM64)
           </a>
           <a id="win-dl-portable-btn" href="/api/download/windows-client" download class="hidden block w-full py-2 rounded-xl btn-ghost text-xs font-semibold text-center">
-            📦 或下载免安装绿色压缩包 (.zip)
+            📦 备选：下载 Windows 免安装绿色压缩包 (.zip)
           </a>
+        </div>
+        <div id="mac-gatekeeper-tip" class="hidden text-[11px] text-muted rounded-xl p-2.5 subtle-box leading-relaxed">
+          🍎 <strong>macOS 首次打开提示</strong>：公测版暂未购置苹果开发者公证，若系统提示“无法验证开发者”，请右键图标点击「打开」或在终端执行 <code class="font-mono">xattr -cr /Applications/InkCloneAI.app</code> 放行。
         </div>
       </div>
     `;
@@ -483,7 +489,11 @@
     const modal = document.getElementById('winDownloadModal');
     const body = document.getElementById('win-dl-body');
     const dlBtn = document.getElementById('win-dl-action-btn');
+    const macBtn = document.getElementById('mac-dl-action-btn');
+    const macTip = document.getElementById('mac-gatekeeper-tip');
     const portBtn = document.getElementById('win-dl-portable-btn');
+    const stack = document.getElementById('dl-buttons-stack');
+    const isMacVisitor = /Mac|Macintosh/i.test(navigator.platform || navigator.userAgent || '');
     modal.classList.remove('hidden');
 
     try {
@@ -492,29 +502,41 @@
       if (info.available) {
         const inst = info.installer;
         const port = info.portable;
+        const mac = info.macos;
         const mainPkg = inst || port;
-        document.getElementById('win-dl-ver').textContent = `v${info.version} · ${mainPkg.size_mb} MB`;
+        document.getElementById('win-dl-ver').textContent = `v${info.version}`;
         body.innerHTML = `
           <div class="subtle-box rounded-2xl p-3.5 space-y-1.5">
-            <div class="flex justify-between"><span class="text-muted">推荐安装包</span><strong class="font-mono">${mainPkg.filename}</strong></div>
-            <div class="flex justify-between"><span class="text-muted">安装包大小</span><strong class="font-mono" style="color:var(--accent-vermilion);">${mainPkg.size_mb} MB</strong></div>
-            <div class="flex justify-between"><span class="text-muted">系统兼容</span><span>${info.requirements}</span></div>
-            <div class="flex justify-between"><span class="text-muted">SHA-256 校验前缀</span><code class="font-mono">${mainPkg.sha256_short}</code></div>
+            <div class="flex justify-between gap-2"><span class="text-muted">💻 Windows 10/11 (x64)</span><strong class="font-mono">${mainPkg.filename} (${mainPkg.size_mb} MB)</strong></div>
+            ${mac ? `<div class="flex justify-between gap-2"><span class="text-muted">🍎 macOS M1/M2/M3/M4</span><strong class="font-mono" style="color:var(--accent-vermilion);">${mac.filename} (${mac.size_mb} MB)</strong></div>` : ''}
+            <div class="flex justify-between gap-2"><span class="text-muted">版本说明</span><span>${info.requirements}</span></div>
           </div>
         `;
         dlBtn.href = mainPkg.download_url;
         dlBtn.textContent = inst
-          ? `⬇ 一键下载标准安装程序 .exe (${inst.size_mb} MB)`
-          : `⬇ 立即下载 Windows 绿色版 .zip (${port.size_mb} MB)`;
+          ? `💻 下载 Windows 一键安装包 .exe (${inst.size_mb} MB)`
+          : `💻 下载 Windows 绿色版 .zip (${port.size_mb} MB)`;
         dlBtn.style.pointerEvents = '';
         dlBtn.style.opacity = '';
+
+        if (mac && macBtn) {
+          macBtn.href = mac.download_url;
+          macBtn.textContent = `🍎 下载 macOS 苹果 M 芯片版 .dmg (${mac.size_mb} MB · ARM64)`;
+          macBtn.classList.remove('hidden');
+          if (macTip) macTip.classList.remove('hidden');
+          // Promote macOS button to top automatically for Mac visitors!
+          if (isMacVisitor && stack) {
+            stack.insertBefore(macBtn, dlBtn);
+          }
+        }
+
         if (inst && port && portBtn) {
           portBtn.href = port.download_url;
-          portBtn.textContent = `📦 备选：下载免安装绿色版 .zip (${port.size_mb} MB)`;
+          portBtn.textContent = `📦 备选：下载 Windows 免安装绿色版 .zip (${port.size_mb} MB)`;
           portBtn.classList.remove('hidden');
         }
       } else {
-        body.innerHTML = `<div class="subtle-box rounded-2xl p-4 text-center" style="color:var(--accent-vermilion);">Windows 安装包正在构建中，请稍候刷新重试。</div>`;
+        body.innerHTML = `<div class="subtle-box rounded-2xl p-4 text-center" style="color:var(--accent-vermilion);">安装包正在构建中，请稍候刷新重试。</div>`;
         dlBtn.style.pointerEvents = 'none';
         dlBtn.style.opacity = '0.5';
       }

@@ -8,9 +8,12 @@
   window.IS_GH_PAGES_STATIC = true;
 
   const RELEASE_EXE_URL = "https://github.com/1752370874-blip/InkClone-AI/releases/download/v4.3.0/InkCloneAI_Setup_v4.3.exe";
+  const RELEASE_MAC_URL = "https://github.com/1752370874-blip/InkClone-AI/releases/download/v4.3.0/InkCloneAI_macOS_AppleSilicon_v4.3.dmg";
   const RELEASE_PAGE_URL = "https://github.com/1752370874-blip/InkClone-AI/releases/tag/v4.3.0";
   const INSTALLER_FILENAME = "InkCloneAI_Setup_v4.3.exe";
+  const MACOS_FILENAME = "InkCloneAI_macOS_AppleSilicon_v4.3.dmg";
   const INSTALLER_SIZE_MB = 201.7;
+  const MACOS_SIZE_MB = 162.5;
   const MEM_KEY = "inkclone_ghpages_membership_v43";
   const LEADS_KEY = "inkclone_ghpages_b2b_leads_v1";
   const KEYS_KEY = "inkclone_ghpages_api_keys_v1";
@@ -42,16 +45,21 @@
             <div>✅ <strong>100% 本地离线运行</strong>：内置 OpenCV 视觉矫正，隐私笔迹永不上传云端</div>
           </div>
 
-          <div class="flex flex-col sm:flex-row items-center gap-2.5 pt-1">
-            <a href="${RELEASE_EXE_URL}" class="w-full sm:flex-1 py-3 px-4 rounded-xl btn-vermilion text-xs sm:text-sm font-bold text-center shadow-md">
-              ⬇ 下载 Windows 一键安装包（v4.3 · ${INSTALLER_SIZE_MB} MB）
-            </a>
-            <a href="${RELEASE_PAGE_URL}" target="_blank" class="w-full sm:w-auto py-3 px-4 rounded-xl btn-ghost text-xs font-semibold text-center">
-              查看版本说明
+          <div class="space-y-2 pt-1">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <a href="${RELEASE_EXE_URL}" class="py-3 px-3 rounded-xl btn-vermilion text-xs font-bold text-center shadow-md">
+                💻 Windows 安装包 (.exe · ${INSTALLER_SIZE_MB} MB)
+              </a>
+              <a href="${RELEASE_MAC_URL}" class="py-3 px-3 rounded-xl text-xs font-bold text-center text-white shadow-md" style="background:#1D1D1F;">
+                🍎 macOS M芯片 (.dmg · ${MACOS_SIZE_MB} MB)
+              </a>
+            </div>
+            <a href="${RELEASE_PAGE_URL}" target="_blank" class="block w-full py-2 px-4 rounded-xl btn-ghost text-xs font-semibold text-center">
+              查看 v4.3.0 完整版本说明与安装指引
             </a>
           </div>
           <div class="text-[11px] text-center text-muted">
-            当前软件处于 <strong>v4.3 测试阶段</strong>，下载安装包后选择目录即可一键安装使用 · 原创作者：岁月在天河
+            当前处于 <strong>v4.3 公测阶段</strong> · 支持 Windows 10/11 (x64) 与 macOS Apple Silicon (M1/M2/M3/M4) · 原创：岁月在天河
           </div>
         </div>
       `;
@@ -188,8 +196,14 @@
           sha256_short: "RELEASE-v4.3.0",
           download_url: RELEASE_EXE_URL
         },
+        macos: {
+          filename: MACOS_FILENAME,
+          size_mb: MACOS_SIZE_MB,
+          sha256_short: "ARM64-v4.3.0",
+          download_url: RELEASE_MAC_URL
+        },
         portable: null,
-        requirements: "Windows 10 / 11 (64位) · v4.3 公测版 · 选目录一键安装 · 内置 PDF 打印体换手写 / PDF 手写识别 / 离线 OCR"
+        requirements: "Windows 10/11 (64位) & macOS 12+ Apple Silicon (M1/M2/M3/M4) · v4.3 公测版"
       });
     }
 
@@ -331,9 +345,14 @@
             <strong style="color:var(--accent-vermilion);">💻 桌面客户端专属功能区（v4.3 公测版）</strong>：
             PDF 打印体一键换手写（保留图表/表格）、PDF 手写识别建库与高清 PDF 导出需在本地离线引擎运行，请下载 Windows 客户端免费体验完整能力！
           </div>
-          <a href="${RELEASE_EXE_URL}" class="px-4 py-2 rounded-xl btn-vermilion text-xs font-bold shrink-0 shadow-xs">
-            ⬇ 下载 Windows 客户端 v4.3
-          </a>
+          <div class="flex items-center gap-2 shrink-0 flex-wrap">
+            <a href="${RELEASE_EXE_URL}" class="px-3.5 py-2 rounded-xl btn-vermilion text-xs font-bold shadow-xs">
+              💻 Windows v4.3
+            </a>
+            <a href="${RELEASE_MAC_URL}" class="px-3.5 py-2 rounded-xl text-xs font-bold text-white shadow-xs" style="background:#1D1D1F;">
+              🍎 macOS M芯片 v4.3
+            </a>
+          </div>
         `;
         stage4.insertBefore(banner, stage4.firstChild);
       }
