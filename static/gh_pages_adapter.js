@@ -1,20 +1,20 @@
 /**
- * GitHub Pages Official Website Adapter (v4.3 Public Beta) — 墨迹智仿 InkClone AI
+ * GitHub Pages Official Website Adapter (v4.4.0 GPU Neural Cloning Edition) — 墨迹智仿 InkClone AI
  * Original Work © 2026 岁月在天河 (@1752370874-blip). All Rights Reserved.
- * Heavy offline engines (PDF Printed-to-Handwriting, Handwritten PDF OCR, Multi-page PDF Export,
- * 5-View TTA OCR, OpenCV Rectification, GPU Synthesis) guide web visitors to download the Windows Desktop Client.
+ * Heavy offline engines (FontDiffuser RTX Neural Cloning, Compact Personal TTF Export, PDF Printed-to-Handwriting,
+ * Handwritten PDF OCR, Multi-page PDF Export, 5-View TTA OCR, OpenCV Rectification) guide web visitors to download the Desktop Client.
  */
 (function initGitHubPagesAdapter() {
   window.IS_GH_PAGES_STATIC = true;
 
-  const RELEASE_EXE_URL = "https://github.com/1752370874-blip/InkClone-AI/releases/download/v4.3.0/InkCloneAI_Setup_v4.3.exe";
+  const RELEASE_EXE_URL = "https://github.com/1752370874-blip/InkClone-AI/releases/download/v4.4.0/InkCloneAI_Setup_v4.4.exe";
   const RELEASE_MAC_URL = "https://github.com/1752370874-blip/InkClone-AI/releases/download/v4.3.0/InkCloneAI_macOS_AppleSilicon_v4.3.dmg";
-  const RELEASE_PAGE_URL = "https://github.com/1752370874-blip/InkClone-AI/releases/tag/v4.3.0";
-  const INSTALLER_FILENAME = "InkCloneAI_Setup_v4.3.exe";
+  const RELEASE_PAGE_URL = "https://github.com/1752370874-blip/InkClone-AI/releases/tag/v4.4.0";
+  const INSTALLER_FILENAME = "InkCloneAI_Setup_v4.4.exe";
   const MACOS_FILENAME = "InkCloneAI_macOS_AppleSilicon_v4.3.dmg";
-  const INSTALLER_SIZE_MB = 201.7;
+  const INSTALLER_SIZE_MB = 216.9;
   const MACOS_SIZE_MB = 162.5;
-  const MEM_KEY = "inkclone_ghpages_membership_v43";
+  const MEM_KEY = "inkclone_ghpages_membership_v44";
   const LEADS_KEY = "inkclone_ghpages_b2b_leads_v1";
   const KEYS_KEY = "inkclone_ghpages_api_keys_v1";
   const PROMO_WINDOW = 24 * 3600;
@@ -31,35 +31,35 @@
         <div class="surface-card rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl border-2 relative" style="border-color: var(--accent-vermilion);">
           <button type="button" id="gh-dr-close" class="absolute top-4 right-4 w-8 h-8 rounded-full btn-ghost text-sm font-bold">✕</button>
           <div class="flex items-center gap-2">
-            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold text-white" style="background:var(--accent-vermilion);">v4.3 公测版 · 客户端专属</span>
-            <span class="text-xs font-semibold text-muted">需下载 Windows 桌面客户端体验</span>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold text-white" style="background:var(--accent-vermilion);">v4.4 GPU 神经克隆版 · 客户端专属</span>
+            <span class="text-xs font-semibold text-muted">需下载桌面客户端体验</span>
           </div>
           <h3 id="gh-dr-title" class="font-serif-cn text-xl font-bold leading-snug">下载客户端解锁完整功能</h3>
           <p id="gh-dr-desc" class="text-xs sm:text-sm text-muted leading-relaxed"></p>
 
           <div class="rounded-2xl p-3.5 space-y-1.5 text-xs subtle-box">
-            <div class="font-bold text-main mb-1">💻 Windows 客户端 v4.3 公测版内置完整引擎：</div>
+            <div class="font-bold text-main mb-1">💻 墨迹智仿 v4.4.0 桌面客户端内置完整引擎：</div>
+            <div>✅ <strong>FontDiffuser RTX 神经字迹克隆</strong>：真实学习个人笔迹，100% 纯简体零繁体</div>
+            <div>✅ <strong>一键导出专属紧凑手写字体 (.TTF)</strong>：按墨迹宽度比例裁剪字距，双击可安装到系统</div>
             <div>✅ <strong>PDF 打印体一键换手写</strong>：100% 保留原有插图、表格边框与排版</div>
-            <div>✅ <strong>PDF 手写文档识别建库</strong>：离线 RapidOCR 识字 + 自动切字入库</div>
-            <div>✅ <strong>8 变体微差异 + 紧凑/宽大字距</strong>：每个字自然微差，支持高清多页 PDF 导出</div>
-            <div>✅ <strong>100% 本地离线运行</strong>：内置 OpenCV 视觉矫正，隐私笔迹永不上传云端</div>
+            <div>✅ <strong>100% 本地离线运行</strong>：内置 5 视角 RapidOCR 与 OpenCV 矫正，隐私笔迹永不上云</div>
           </div>
 
           <div class="space-y-2 pt-1">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <a href="${RELEASE_EXE_URL}" class="py-3 px-3 rounded-xl btn-vermilion text-xs font-bold text-center shadow-md">
-                💻 Windows 安装包 (.exe · ${INSTALLER_SIZE_MB} MB)
+                💻 Windows v4.4 安装包 (.exe · ${INSTALLER_SIZE_MB} MB)
               </a>
               <a href="${RELEASE_MAC_URL}" class="py-3 px-3 rounded-xl text-xs font-bold text-center text-white shadow-md" style="background:#1D1D1F;">
-                🍎 macOS M芯片 (.dmg · ${MACOS_SIZE_MB} MB)
+                🍎 macOS M芯片 v4.3 (.dmg · ${MACOS_SIZE_MB} MB)
               </a>
             </div>
             <a href="${RELEASE_PAGE_URL}" target="_blank" class="block w-full py-2 px-4 rounded-xl btn-ghost text-xs font-semibold text-center">
-              查看 v4.3.0 完整版本说明与安装指引
+              查看 v4.4.0 完整版本说明与安装指引
             </a>
           </div>
           <div class="text-[11px] text-center text-muted">
-            当前处于 <strong>v4.3 公测阶段</strong> · 支持 Windows 10/11 (x64) 与 macOS Apple Silicon (M1/M2/M3/M4) · 原创：岁月在天河
+            当前版本 <strong>v4.4.0 GPU 神经克隆版</strong> · 支持 Windows 10/11 (x64) 与 macOS Apple Silicon (M1–M4) · 原创：岁月在天河
           </div>
         </div>
       `;
@@ -168,8 +168,8 @@
 
     if (path === "/api/system/status") {
       return jsonRes({
-        app: "墨迹智仿 · InkClone AI 官方网站（v4.3 公测版）",
-        version: "4.3-Web-Beta",
+        app: "墨迹智仿 · InkClone AI 官方网站（v4.4 GPU 神经克隆版）",
+        version: "4.4-Web",
         runtime: {
           cuda_available: false,
           gpu_name: "Web 官网轻享版",
@@ -185,15 +185,15 @@
     if (path === "/api/download/windows-client/info") {
       return jsonRes({
         available: true,
-        version: "4.3.0-Beta",
+        version: "4.4.0-GPU",
         filename: INSTALLER_FILENAME,
         size_mb: INSTALLER_SIZE_MB,
-        sha256_short: "RELEASE-v4.3.0",
+        sha256_short: "RELEASE-v4.4.0",
         download_url: RELEASE_EXE_URL,
         installer: {
           filename: INSTALLER_FILENAME,
           size_mb: INSTALLER_SIZE_MB,
-          sha256_short: "RELEASE-v4.3.0",
+          sha256_short: "RELEASE-v4.4.0",
           download_url: RELEASE_EXE_URL
         },
         macos: {
@@ -203,7 +203,7 @@
           download_url: RELEASE_MAC_URL
         },
         portable: null,
-        requirements: "Windows 10/11 (64位) & macOS 12+ Apple Silicon (M1/M2/M3/M4) · v4.3 公测版"
+        requirements: "Windows 10/11 (64位 · v4.4.0 GPU神经克隆版) & macOS 12+ Apple Silicon (v4.3.0)"
       });
     }
 
@@ -311,17 +311,21 @@
       "/api/ocr/": "5 视角 TTA 离线高精度手写识字",
       "/api/cv/": "OpenCV 四角锚点透视矫正",
       "/api/profiles/from-sheet": "A4 拍照手写采样表自动建库",
-      "/api/glyphs/synthesize-batch": "Python/GPU 深度风格迁移合成",
+      "/api/glyphs/synthesize-batch": "FontDiffuser GPU 神经字迹克隆",
       "/api/render": "后端高清渲染与 CRC32 隐形水印",
       "/api/b2b/batch-cards": "B 端批量手写感谢卡 ZIP 生产"
     };
+    if (path.endsWith("/export-ttf")) {
+      openDesktopRequiredModal("专属个人紧凑手写字体 (.TTF) 导出");
+      return jsonRes({ detail: "专属个人紧凑手写字体 (.TTF) 导出需要下载 Windows 桌面客户端（v4.4.0）后离线体验！" }, 503);
+    }
     let matchedName = "离线高精度 AI / PDF 桌面引擎";
     for (const [prefix, label] of Object.entries(featureNames)) {
       if (path.startsWith(prefix)) { matchedName = label; break; }
     }
     openDesktopRequiredModal(matchedName);
     return jsonRes({
-      detail: `${matchedName} 需要下载 Windows 桌面客户端（v4.3 公测版）后离线体验！`
+      detail: `${matchedName} 需要下载 Windows 桌面客户端（v4.4.0 GPU 神经克隆版）后离线体验！`
     }, 503);
   };
 
@@ -329,8 +333,8 @@
     setTimeout(() => {
       const pill = document.getElementById("backend-status-pill");
       if (pill) {
-        pill.innerHTML = `<span class="w-2 h-2 rounded-full shrink-0" style="background:var(--accent-emerald);"></span><span>官网 v4.3 公测版</span>`;
-        pill.title = "当前为网页轻享官网，点击下载 Windows 客户端解锁 PDF 换手写与离线 OCR 等完整能力";
+        pill.innerHTML = `<span class="w-2 h-2 rounded-full shrink-0" style="background:var(--accent-emerald);"></span><span>官网 v4.4 GPU版</span>`;
+        pill.title = "当前为网页轻享官网，点击下载 Windows v4.4.0 客户端解锁 FontDiffuser 神经克隆、专属 TTF 导出与 PDF 换手写";
       }
 
       // Add a clear client-exclusive notice bar at the top of Stage 4 on the static website
@@ -342,12 +346,12 @@
         banner.style.cssText = "background:rgba(184,59,42,0.08);border-color:rgba(184,59,42,0.32);";
         banner.innerHTML = `
           <div class="text-xs leading-relaxed">
-            <strong style="color:var(--accent-vermilion);">💻 桌面客户端专属功能区（v4.3 公测版）</strong>：
-            PDF 打印体一键换手写（保留图表/表格）、PDF 手写识别建库与高清 PDF 导出需在本地离线引擎运行，请下载 Windows 客户端免费体验完整能力！
+            <strong style="color:var(--accent-vermilion);">💻 桌面客户端专属功能区（v4.4.0 GPU 神经克隆版）</strong>：
+            FontDiffuser 个人真迹神经克隆、专属紧凑 .TTF 字库导出、PDF 打印体一键换手写与 PDF 识字建库需在本地离线引擎运行，请下载客户端体验完整能力！
           </div>
           <div class="flex items-center gap-2 shrink-0 flex-wrap">
             <a href="${RELEASE_EXE_URL}" class="px-3.5 py-2 rounded-xl btn-vermilion text-xs font-bold shadow-xs">
-              💻 Windows v4.3
+              💻 Windows v4.4
             </a>
             <a href="${RELEASE_MAC_URL}" class="px-3.5 py-2 rounded-xl text-xs font-bold text-white shadow-xs" style="background:#1D1D1F;">
               🍎 macOS M芯片 v4.3
@@ -364,7 +368,7 @@
         const notice = document.createElement("div");
         notice.className = "mt-4 pt-4 border-t text-center text-xs text-muted";
         notice.style.borderColor = "var(--border-ink)";
-        notice.innerHTML = `© 2026 <strong style="color:var(--text-main);">岁月在天河 (<a href="https://github.com/1752370874-blip" target="_blank" class="underline">@1752370874-blip</a>)</strong> 原创作品 · All Rights Reserved · 当前处于 v4.3 公测阶段 · 未经原作者书面许可严禁窃取内部代码 · <a href="${RELEASE_PAGE_URL}" target="_blank" class="underline font-semibold" style="color:var(--accent-vermilion);">下载 Windows v4.3 客户端</a>`;
+        notice.innerHTML = `© 2026 <strong style="color:var(--text-main);">岁月在天河 (<a href="https://github.com/1752370874-blip" target="_blank" class="underline">@1752370874-blip</a>)</strong> 原创作品 · All Rights Reserved · 当前版本 v4.4.0 GPU 神经克隆版 · 未经原作者书面许可严禁窃取内部代码 · <a href="${RELEASE_PAGE_URL}" target="_blank" class="underline font-semibold" style="color:var(--accent-vermilion);">下载 Windows v4.4.0 客户端</a>`;
         f.appendChild(notice);
       }
 

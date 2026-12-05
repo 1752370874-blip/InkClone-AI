@@ -483,10 +483,21 @@
         const gpuShort = rt.cuda_available
           ? rt.gpu_name.replace('NVIDIA GeForce ', '').replace(' Laptop GPU', '')
           : 'CPU';
-        const engineText = rt.fontdiffuser_weights_ready ? 'FontDiffuser GPU' : 'LocalMorph + RapidOCR';
-        pill.innerHTML = `<span class="w-2 h-2 rounded-full shrink-0" style="background:var(--accent-emerald);"></span><span>${gpuShort}</span>`;
+        const isFd = rt.default_engine === 'fontdiffuser_cuda';
+        const engineText = isFd ? `FontDiffuser GPU (${rt.neural_cache_count || 0}字缓存)` : 'LocalMorph + RapidOCR';
+        pill.innerHTML = `<span class="w-2 h-2 rounded-full shrink-0" style="background:var(--accent-emerald);"></span><span>${gpuShort}${isFd ? ' · 神经克隆' : ''}</span>`;
         pill.title = `${rt.gpu_name} (${rt.vram_gb}GB) · ${engineText} 已联机`;
         rightActions.insertBefore(pill, rightActions.firstChild);
+      }
+      // Auto-enable real FontDiffuser neural synthesis when GPU weights are ready!
+      if (rt.default_engine === 'fontdiffuser_cuda') {
+        BACKEND_STATE.useBackendSynth = true;
+        const cb = document.getElementById('toggle-backend-synth');
+        if (cb) cb.checked = true;
+        const stEl = document.getElementById('backend-synth-status');
+        if (stEl) {
+          stEl.textContent = `🚀 FontDiffuser RTX 神经克隆引擎已就绪（纯简体 · 已缓存 ${rt.neural_cache_count || 0} 字）`;
+        }
       }
     } catch (e) {
       BACKEND_STATE.connected = false;
@@ -993,6 +1004,7 @@
           pen: state.penType === 'brush' ? 'fountain' : (state.penType || 'gel'),
           ink_color: inkMap[state.inkHex] || 'black',
           font_size: Math.round((parseInt(document.getElementById('studio-fontSize').value, 10) || 25) * 1.65),
+          spacing_mode: state.style.spacingMode || 'compact',
           multi_variant: document.getElementById('toggle-stochastic').checked,
           natural_jitter: Math.min(1, Math.max(0.1, (state.style.jitter || 40) / 100 + 0.3)),
           camera_lighting: document.getElementById('toggle-lighting').checked,

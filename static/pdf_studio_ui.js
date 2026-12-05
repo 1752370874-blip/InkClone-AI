@@ -10,8 +10,8 @@
     activeTab: 'replace', // 'replace' | 'recognize'
     replaceFile: null,
     replaceUseDemo: false,
-    spacingMode: 'standard', // 'compact' | 'standard' | 'wide'
-    pen: 'fountain',
+    spacingMode: 'compact', // 'compact' | 'standard' | 'wide'
+    pen: 'gel',
     inkColor: 'preserve',
     realism: 88,
     lastJob: null,
@@ -23,9 +23,9 @@
   window.PDF_UI_STATE = PDF_UI_STATE;
 
   const STUDIO_SPACING_MAP = {
-    compact: { label: '紧凑型', letterSpacing: -1.6, lineHeight: 1.48 },
-    standard: { label: '标准型', letterSpacing: 1.5, lineHeight: 1.76 },
-    wide: { label: '宽大型', letterSpacing: 6.2, lineHeight: 2.15 },
+    compact: { label: '紧凑型', letterSpacing: -2.0, lineHeight: 1.44 },
+    standard: { label: '标准型', letterSpacing: 1.2, lineHeight: 1.74 },
+    wide: { label: '宽大型', letterSpacing: 5.8, lineHeight: 2.12 },
   };
 
   function checkDesktopOnlyGate(featureTitle, featureDesc) {
@@ -73,7 +73,7 @@
       return;
     }
 
-    const text = (document.getElementById('studio-text')?.value || '').trim();
+    const text = (document.getElementById('studio-text')?.value || document.getElementById('studioText')?.value || '').trim();
     if (!text) {
       showToast('请先输入需要生成手写 PDF 的文字内容', 'warn');
       return;
@@ -139,6 +139,59 @@
   }
   window.exportStudioPDF = exportStudioPDF;
 
+  async function exportPersonalTTF() {
+    if (
+      checkDesktopOnlyGate(
+        '专属个人紧凑手写字体 (.TTF) 导出',
+        '桌面端内置 FontDiffuser RTX 神经克隆与矢量字库编译器，可将您的个人笔迹打包为可安装的系统 TrueType (.TTF) 紧凑手写字体。'
+      )
+    ) {
+      return;
+    }
+
+    const btn = document.getElementById('btn-export-personal-ttf');
+    const oldHtml = btn ? btn.innerHTML : '';
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '⏳ 编译 TTF 字库...';
+    }
+
+    try {
+      const text = (document.getElementById('studioText')?.value || document.getElementById('studio-text')?.value || '').trim();
+      const profileId = window.BACKEND_STATE?.profileId || 'studio_active';
+      const compact = (state.style.spacingMode || 'compact') === 'compact';
+      const res = await fetch(`/api/profiles/${encodeURIComponent(profileId)}/export-ttf`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ extra_text: text, compact, max_new_chars: 220 }),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err?.detail || 'TTF 字体编译失败');
+      }
+      const blob = await res.blob();
+      const glyphCount = res.headers.get('X-InkClone-Glyphs') || '';
+      const engine = res.headers.get('X-InkClone-Engine') || 'fontdiffuser_cuda';
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `墨迹智仿_专属手写体_${compact ? '紧凑版' : '标准版'}.ttf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      showToast(`已生成专属个人手写字库（${glyphCount} 字 · ${engine}），双击 TTF 即可安装到系统！`, 'success');
+    } catch (err) {
+      showToast(`TTF 导出失败：${err.message}`, 'warn');
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = oldHtml;
+      }
+    }
+  }
+  window.exportPersonalTTF = exportPersonalTTF;
+
   function injectStage3Upgrades() {
     // 1. Inject Spacing Preset Switcher right after 字号大小 slider in Stage 3
     const fontSlider = document.getElementById('studio-fontSize');
@@ -151,7 +204,7 @@
       box.innerHTML = `
         <div class="flex items-center justify-between text-xs">
           <span class="font-bold">字体间距风格</span>
-          <span class="text-[10px] px-1.5 py-0.5 rounded font-semibold" style="background:rgba(184,59,42,0.1);color:var(--accent-vermilion);">v4.3 微差异</span>
+          <span class="text-[10px] px-1.5 py-0.5 rounded font-semibold" style="background:rgba(184,59,42,0.1);color:var(--accent-vermilion);">v4.4 紧致微差异</span>
         </div>
         <div class="grid grid-cols-3 gap-1.5 text-[11px]">
           <button type="button" class="studio-spacing-btn py-1.5 rounded-lg border transition-all" data-sp-mode="compact" onclick="applyStudioSpacingMode('compact')">紧凑型</button>
@@ -174,7 +227,7 @@
       });
     }
 
-    // 2. Inject real "导出 PDF" button in Stage 3 export bar
+    // 2. Inject real "导出 PDF" + "导出专属紧凑字体 (.TTF)" buttons in Stage 3 export bar
     const exportPngBtn = document.querySelector('#stage-3 button[onclick="exportCurrentPNG()"]');
     if (exportPngBtn && !document.getElementById('btn-export-studio-pdf')) {
       const pdfBtn = document.createElement('button');
@@ -185,6 +238,16 @@
       pdfBtn.innerHTML = '📄 导出 PDF';
       pdfBtn.onclick = exportStudioPDF;
       exportPngBtn.insertAdjacentElement('afterend', pdfBtn);
+
+      const ttfBtn = document.createElement('button');
+      ttfBtn.id = 'btn-export-personal-ttf';
+      ttfBtn.type = 'button';
+      ttfBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-white shadow-xs transition-all';
+      ttfBtn.style.background = '#7C3AED';
+      ttfBtn.title = '用 FontDiffuser GPU 克隆个人笔迹并编译为可安装的紧凑型 TrueType (.TTF) 字库';
+      ttfBtn.innerHTML = '🔤 导出专属字体(.TTF)';
+      ttfBtn.onclick = exportPersonalTTF;
+      pdfBtn.insertAdjacentElement('afterend', ttfBtn);
     }
   }
 
@@ -227,11 +290,11 @@
       <div class="surface-card rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 border-2" style="border-color: rgba(37,99,235,0.28);">
         <div class="space-y-1">
           <div class="flex items-center gap-2 flex-wrap">
-            <span class="px-2 py-0.5 rounded-md text-[11px] font-bold text-white" style="background: #2563EB;">v4.3 公测核心引擎</span>
-            <h3 class="font-serif-cn text-base sm:text-lg font-bold">PDF 智能手写工坊（原排版替换 & 手写 PDF 识字建库）</h3>
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-bold text-white" style="background: #2563EB;">v4.4 GPU 神经克隆引擎</span>
+            <h3 class="font-serif-cn text-base sm:text-lg font-bold">PDF 智能手写工坊（FontDiffuser 个人真迹替换 & 识字建库）</h3>
           </div>
           <p class="text-xs text-muted">
-            底层采用 <strong>PyMuPDF 矢量剥离 + 8 变体同字微差异引擎</strong>：精准替换 PDF 中的打印体文字为逼真手写体，同时 100% 保留原有插图、表格边框、下划线与版式！
+            底层采用 <strong>FontDiffuser RTX GPU 神经字迹克隆 + PyMuPDF 矢量剥离 + 紧凑比例排版</strong>：用您的个人真迹精准替换打印体文字，纯简体无繁体，同时 100% 保留插图、表格边框与版式！
           </p>
         </div>
 

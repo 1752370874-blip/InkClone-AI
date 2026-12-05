@@ -446,7 +446,7 @@
           <div>
             <div class="flex items-center gap-2 flex-wrap">
               <span class="px-2 py-0.5 rounded-md text-[11px] font-bold text-white" style="background:var(--accent-ink);">Windows + macOS M芯片双端</span>
-              <span id="win-dl-ver" class="text-xs font-mono text-muted">v4.3.0-Beta</span>
+              <span id="win-dl-ver" class="text-xs font-mono text-muted">v4.4.0-GPU</span>
             </div>
             <h3 class="font-serif-cn text-lg font-bold mt-1">下载 墨迹智仿 InkClone AI 桌面客户端</h3>
           </div>
