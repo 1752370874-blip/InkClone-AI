@@ -1,40 +1,96 @@
-# InkClone-AI
+# 墨迹智仿 · InkClone AI
 
-> 墨迹智仿 InkClone AI — AI 个人手写字迹模拟平台（Windows 原生桌面客户端 & Web 官网 · 原创闭源 All Rights Reserved）
-
-![License](https://img.shields.io/badge/license-Proprietary-red) ![Status](https://img.shields.io/badge/source-Closed-lightgrey)
-
-## 下载
-
-最新版本：**[v4.4.0](https://github.com/1752370874-blip/InkClone-AI/releases/tag/v4.4.0)**（发布于 2026-12-05）
-
-| 文件 | 大小 | 下载 |
-| --- | --- | --- |
-| `InkCloneAI_Setup_v4.4.exe` | 216.9 MB | [下载](https://github.com/1752370874-blip/InkClone-AI/releases/download/v4.4.0/InkCloneAI_Setup_v4.4.exe) |
-
-全部历史版本：[Releases](https://github.com/1752370874-blip/InkClone-AI/releases)
-
-<details><summary>历史版本</summary>
-
-- [v4.3.0](https://github.com/1752370874-blip/InkClone-AI/releases/tag/v4.3.0) — InkCloneAI_macOS_AppleSilicon_v4.3.dmg、InkCloneAI_Setup_v4.3.exe
-- [v4.2.0](https://github.com/1752370874-blip/InkClone-AI/releases/tag/v4.2.0) — InkCloneAI_Setup_v4.2.exe
-
-</details>
-
-## 关于本仓库
-
-本仓库为**闭源（专有）软件的发布与下载页**，仅包含：
-
-- 本说明（README）
-- 许可协议（LICENSE）
-- 下载页（index.html）
-
-**源代码不在本仓库公开，亦不在任何公开渠道提供。** 从本仓库下载的二进制文件仅授予「安装与使用」的权利，不授予复制、修改、再分发或商业使用源码的权利，详见 [LICENSE](LICENSE)。
-
-## 许可
-
-专有软件许可协议（EULA），仅许可**免费下载与使用**；禁止复制、修改、再分发及商业使用。完整条款见 [LICENSE](LICENSE)。
+> **AI 个人手写字迹神经克隆与 PDF 智能手写平台 · Windows 原生桌面客户端（v4.4.0 GPU 神经克隆版）**
+>
+> **原创作者**：[岁月在天河 (@1752370874-blip)](https://github.com/1752370874-blip)
+>
+> **🌐 官方在线网站（GitHub Pages）**：https://1752370874-blip.github.io/InkClone-AI/
 
 ---
 
-© 2026 1752370874-blip（岁月在天河）。保留所有权利。本站点仅用于软件发布与下载。
+> ⚠️ **【原创作品与严禁窃取代码声明 / ALL RIGHTS RESERVED】**
+>
+> 本项目「墨迹智仿 · InkClone AI」由 **[岁月在天河 (@1752370874-blip)](https://github.com/1752370874-blip)** 独立原创打造。
+> 为保护核心技术与知识产权，**本项目内部源代码仅托管于作者私有仓库，绝不对外开源**；本公开仓库仅用于官方作品展示与正版客户端发布。
+>
+> **未经作者本人书面同意，严禁任何个人或组织窃取、反编译、逆向提取、复制或商业使用本软件的任何代码与资源。** 详见 [LICENSE](./LICENSE)。
+
+<!-- closed-source release page -->
+> [!IMPORTANT]
+> **本仓库是闭源（专有）软件的发布与下载页**，仅包含 README、许可协议与下载页（index.html），**不提供源代码，也不在任何公开渠道提供源码**。
+> 仅许可免费下载与使用；禁止复制、修改、再分发及商业使用。条款见 [LICENSE](LICENSE)。
+
+## 下载
+
+最新版本 **v4.4.0**（2026-12-05）· [全部历史版本](https://github.com/1752370874-blip/InkClone-AI/releases)
+
+| 文件 | 大小 | 下载 |
+| :-- | --: | :-- |
+| `InkCloneAI_Setup_v4.4.exe` | 216.9 MB | [下载](https://github.com/1752370874-blip/InkClone-AI/releases/download/v4.4.0/InkCloneAI_Setup_v4.4.exe) |
+
+<sub>共 3 个版本、4 个文件，见 [Releases](https://github.com/1752370874-blip/InkClone-AI/releases)。下载页：<https://1752370874-blip.github.io/InkClone-AI/></sub>
+
+---
+## 💻 官方客户端下载（v4.4.0 最新版）
+
+前往本仓库右侧 **[Releases 最新版本页面](https://github.com/1752370874-blip/InkClone-AI/releases/latest)** 或点击下方直链下载：
+
+- **💻 Windows 10 / 11（64 位 · v4.4.0 最新版）**：[InkCloneAI_Setup_v4.4.exe（216.9 MB，点击直接下载）](https://github.com/1752370874-blip/InkClone-AI/releases/download/v4.4.0/InkCloneAI_Setup_v4.4.exe)
+  - 标准单文件一键安装向导，双击自选安装目录即可一键安装，自动创建桌面图标与系统卸载项；自动支持本机 NVIDIA RTX GPU 神经克隆加速，无独立显卡亦可离线使用纯简体硬笔引擎。
+- **🍎 macOS 苹果 M 芯片（M1 / M2 / M3 / M4 · v4.3.0 ARM64）**：[InkCloneAI_macOS_AppleSilicon_v4.3.dmg（162.5 MB，点击直接下载）](https://github.com/1752370874-blip/InkClone-AI/releases/download/v4.3.0/InkCloneAI_macOS_AppleSilicon_v4.3.dmg)
+  - 原生 Apple Silicon 架构编译，打开后拖入 `Applications` 应用程序目录即可；首次打开若提示“无法验证开发者”，请右键图标点击「打开」或在终端执行 `xattr -cr /Applications/InkCloneAI.app` 放行。
+- **运行要求**：**无需安装 Python，100% 离线本地运行**
+- **关于网页版与客户端**：网页版已停止公开访问，全部功能请下载客户端体验；**FontDiffuser RTX 神经字迹克隆、专属 `.TTF` 字体编译导出、PDF 打印体一键换手写、PDF 手写文档识别、高清多页 PDF 导出及 5 视角离线 OCR** 等完整核心引擎需下载客户端体验。
+
+---
+
+
+## 🔥 v4.4.0 全新重磅升级
+
+- **🧠 FontDiffuser（AAAI 2024）RTX GPU 神经字迹克隆引擎**：直接学习您上传的手写照片，以纯简体字形作为内容骨架逐字克隆您的真实个人笔迹（**100% 纯简体、零繁体字、无缺字**），并支持按用户档案本地永久缓存单字，二次渲染毫秒级出图。
+- **🔤 一键导出个人专属紧凑手写字体（`.TTF`）**：内置 TrueType 矢量轮廓编译器，将神经克隆的个人单字按真实墨迹宽度动态计算比例字距并打包为 `.ttf` 字库，双击即可安装到 Windows / Word / WPS / GoodNotes 中直接打字使用。
+- **📏 真实墨迹宽度紧凑排版（`紧凑型` 升级）**：摒弃机械等宽方块字距，根据每个汉字实际笔画宽度动态紧缩间距，高度还原手写笔记的紧凑密度；支持 **紧凑型（Compact）/ 标准型（Standard）/ 宽大型（Wide）** 一键切换，叠加 8 变体「同字异形」微差异引擎。
+- **📄 PDF 打印体一键替换个人手写体（保留原版图表/表格）**：底层采用 **FontDiffuser 神经克隆 + PyMuPDF 矢量剥离引擎**，精准移除 PDF 中的打印体文字并原位替换为您的个人手写体，**100% 保留原有插图、表格边框、下划线、柱状图与底色块**（同时支持扫描件 PDF 智能识别替换）。
+- **🔍 PDF 手写文档离线识别与单字建库**：直接上传手写笔记 / 作业 / 采样表 PDF，离线 RapidOCR 多页精准识字并自动切分清晰单字一键导入个人真迹字库。
+
+---
+
+
+## ✨ 核心功能特色
+
+### 1. 黄金 36 字分级种子字表（不能太多也不能过少）
+- 精选 **36 字入门（约 2 分钟覆盖全部 8 大汉字结构与 63 个高频构件）⊂ 64 字进阶 ⊂ 100 字专业完整版** 嵌套去重字表。
+- 自动生成带四角定位锚点的 **A4 标准采样纸（PDF / PNG）**，支持打印拍照一键按格切分入库，亦支持压感米字格在线手写。
+
+### 2. 离线高精度 CV 清洗与 5 视角 TTA 识字引擎
+- 内置 OpenCV 四角回字锚点 Homography 透视拉平、去阴影与红通道去红/蓝参考线。
+- 深度优化本地离线 **RapidOCR (PP-OCRv4 ONNX)**：原生 48px 紧框适配 + 图像矩去斜 + 密度感知笔画修复 + **5 视角 TTA 融合投票（含上下文基线锚点）** + **OCR 驱动的分裂偏旁自动合并**，并提供 Top-3 候选字一键纠错。
+
+### 3. 个人风格基因与动态拟真排版工坊
+- 定量提取个人手写生物特征（倾斜角、距离变换笔宽、字框宽高比、基线起伏），支持五维笔迹雷达图实时拖拽塑形。
+- **拟真决胜层**：高频字「同字异形」多变体轮换、基线自然波动、3 种笔型物理渲染（0.5mm 中性笔 / 蓝黑钢笔 / 2B 铅笔）、多套纸张底纹、手机实拍光影、纸面单字点击微调与现场重写、私人朱砂篆刻印章自由拖拽、LaTeX 数学公式手写渲染。
+
+### 4. 纯原生 Windows 桌面软件体验
+- 启动直入四区桌面专业工作台（左侧可折叠导航栏 + 顶部精简工具栏 + 独立主工作区 + 底部状态栏），数据安全持久化于本地 `%LOCALAPPDATA%\InkCloneAI\data\`。
+
+### 5. 合规防伪防线与 B 端企业工作台
+- **防伪与溯源**：内置借条/欠条/担保/遗嘱等高风险法律凭证强拦截，所有导出图像嵌入抗元数据剥离的 **CRC32 像素级不可见 LSB 数字水印**，自带水印核验仪。
+- **B 端能力**：内置批量手写感谢卡生成器（支持 `{{name}}`/`{{product}}` 变量与 `.zip` 一键打包）及开发者 `X-API-Key` 开放接口调试台。
+
+---
+
+
+## 📮 原创版权与商务授权
+
+- **GitHub 主页**：https://github.com/1752370874-blip
+- **联系邮箱**：1752370874@qq.com
+
+© 2026 **岁月在天河 (@1752370874-blip)** · All Rights Reserved.
+
+---
+
+## 许可
+
+专有软件许可协议（EULA）：**仅许可免费下载与使用**，禁止复制、修改、再分发及商业使用。完整条款见 [LICENSE](LICENSE)。
+
+© 2026 1752370874-blip（岁月在天河）。保留所有权利。
