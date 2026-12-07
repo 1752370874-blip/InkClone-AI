@@ -40,7 +40,7 @@
 - **🍎 macOS 苹果 M 芯片（M1 / M2 / M3 / M4 · v4.3.0 ARM64）**：[InkCloneAI_macOS_AppleSilicon_v4.3.dmg（162.5 MB，点击直接下载）](https://github.com/1752370874-blip/InkClone-AI/releases/download/v4.3.0/InkCloneAI_macOS_AppleSilicon_v4.3.dmg)
   - 原生 Apple Silicon 架构编译，打开后拖入 `Applications` 应用程序目录即可；首次打开若提示“无法验证开发者”，请右键图标点击「打开」或在终端执行 `xattr -cr /Applications/InkCloneAI.app` 放行。
 - **运行要求**：**无需安装 Python，100% 离线本地运行**
-- **关于网页版与客户端**：网页版已停止公开访问，全部功能请下载客户端体验；**FontDiffuser RTX 神经字迹克隆、专属 `.TTF` 字体编译导出、PDF 打印体一键换手写、PDF 手写文档识别、高清多页 PDF 导出及 5 视角离线 OCR** 等完整核心引擎需下载客户端体验。
+- **关于网页版与客户端**：官方网页版提供在线轻享预览与沙盒体验；**FontDiffuser RTX 神经字迹克隆、专属 `.TTF` 字体编译导出、PDF 打印体一键换手写、PDF 手写文档识别、高清多页 PDF 导出及 5 视角离线 OCR** 等完整核心引擎需下载客户端体验。
 
 ---
 
