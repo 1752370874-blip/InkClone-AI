@@ -98,6 +98,11 @@
 
   // 1. Fetch real membership status from backend
   async function syncMembershipFromServer() {
+    if (MEM.staticSite) {
+      // 官网/在线工坊没有授权后端，永远按免费体验版走，付费入口直连爱发电
+      updateMembershipUI();
+      return;
+    }
     try {
       const res = await fetch('/api/membership/status');
       if (!res.ok) {
