@@ -29,7 +29,7 @@
     recent_orders: [],
     promo_active: true,
     promo_expires_at: Math.floor(Date.now() / 1000) + 86400,
-    creator_live_price: 24.9,
+    creator_live_price: 29.9,
     creator_regular_price: 199.0,
     selectedCheckoutPlan: 'creator',
     payMethod: 'wechat',
@@ -42,7 +42,7 @@
   window.MEMBERSHIP_STATE = MEM;
 
   function getCreatorPriceStr() {
-    return `¥${Number(MEM.creator_live_price || 24.9).toFixed(1)}`;
+    return `¥${Number(MEM.creator_live_price || 29.9).toFixed(1)}`;
   }
 
   function formatCountdown(sec) {
@@ -55,7 +55,7 @@
 
   function getPlanMeta(planId) {
     const cPrice = getCreatorPriceStr();
-    const promoNote = MEM.promo_active ? '24h 限时 1.25 折（立省 ¥174.1，超时恢复常规价 ¥199）' : '常规终生买断价 ¥199';
+    const promoNote = MEM.promo_active ? '24h 限时 1.25 折（立省 ¥169.1，超时恢复常规价 ¥199）' : '常规终生买断价 ¥199';
     const map = {
       creator: {
         id: 'creator',
@@ -74,9 +74,9 @@
       pro_year: {
         id: 'pro_year',
         name: '全能会员 Pro（年卡）',
-        price: '¥29.9',
+        price: '¥24.9',
         orig: '¥81.6',
-        desc: '仅比限时买断多 ¥5！全年畅享全部 Pro 高级功能、GPU 风格合成、LaTeX 数学公式与写字机 SVG 导出',
+        desc: '比终身买断更灵活！全年畅享全部 Pro 高级功能、GPU 风格合成、LaTeX 数学公式与写字机 SVG 导出',
       },
     };
     return map[planId] || map.creator;
@@ -230,8 +230,8 @@
         <span><strong>当前为免费体验版：</strong>纸面排版限 <strong>80 字</strong>内预览且带体验水印；高清导出、多纸笔、印章、AI 识字与 GPU 合成需开通会员。</span>
       </div>
       <div class="flex items-center gap-2">
-        <button id="free-banner-creator-btn" onclick="openMembershipModal('creator')" class="px-3 py-1 rounded-lg btn-vermilion text-xs font-bold">¥24.9 限时买断（24h）</button>
-        <button onclick="openMembershipModal('pro_year')" class="px-3 py-1 rounded-lg btn-ink text-xs font-bold">¥29.9 Pro年卡</button>
+        <button id="free-banner-creator-btn" onclick="openMembershipModal('creator')" class="px-3 py-1 rounded-lg btn-vermilion text-xs font-bold">¥29.9 限时买断（24h）</button>
+        <button onclick="openMembershipModal('pro_year')" class="px-3 py-1 rounded-lg btn-ink text-xs font-bold">¥24.9 Pro年卡</button>
       </div>
     `;
     stage3.insertBefore(bar, stage3.firstChild);
@@ -304,7 +304,7 @@
     if (cardOrigEl) cardOrigEl.classList.toggle('hidden', !MEM.promo_active);
     if (cardSaveEl) cardSaveEl.classList.toggle('hidden', !MEM.promo_active);
     if (cardRibbon) {
-      cardRibbon.textContent = MEM.promo_active ? '🔥 24h 限时 1.25 折 · 立省 ¥174.1' : '常规终生买断版 · 永久有效';
+      cardRibbon.textContent = MEM.promo_active ? '🔥 24h 限时 1.25 折 · 立省 ¥169.1' : '常规终生买断版 · 永久有效';
     }
     if (cardCountdown) {
       if (!MEM.promo_active) {
@@ -354,7 +354,7 @@
         ctaProY.disabled = false;
         ctaProY.style.opacity = '';
         ctaProY.style.cursor = 'pointer';
-        ctaProY.textContent = MEM.plan_id === 'pro_year' ? '✓ 年卡生效中' : '¥29.9 / 年卡';
+        ctaProY.textContent = MEM.plan_id === 'pro_year' ? '✓ 年卡生效中' : '¥24.9 / 年卡';
       }
     }
 
@@ -445,7 +445,7 @@
               <span id="mem-modal-creator-tag" class="px-1.5 py-0.5 rounded text-[10px] font-bold text-white" style="background:var(--accent-vermilion);">1.25折</span>
             </div>
             <div class="flex items-baseline gap-1">
-              <span id="mem-modal-creator-price" class="text-2xl font-serif-cn font-black" style="color:var(--accent-vermilion);">¥24.9</span>
+              <span id="mem-modal-creator-price" class="text-2xl font-serif-cn font-black" style="color:var(--accent-vermilion);">¥29.9</span>
               <span id="mem-modal-creator-orig" class="text-[11px] font-bold line-through text-muted">¥199</span>
             </div>
             <div class="text-[11px] text-muted">永久Pro(99年365天) · <span data-promo-timer class="font-mono font-bold" style="color:var(--accent-vermilion);">23:59:59</span></div>
@@ -469,7 +469,7 @@
               <span class="px-1.5 py-0.5 rounded text-[10px] font-bold text-white" style="background:var(--accent-emerald);">仅多¥5</span>
             </div>
             <div class="flex items-baseline gap-1">
-              <span class="text-2xl font-serif-cn font-black" style="color:var(--accent-emerald);">¥29.9</span>
+              <span class="text-2xl font-serif-cn font-black" style="color:var(--accent-emerald);">¥24.9</span>
               <span class="text-[11px] text-muted">/ 年</span>
             </div>
             <div class="text-[11px] text-muted">约 ¥2.49/月 · 全年全功能</div>
