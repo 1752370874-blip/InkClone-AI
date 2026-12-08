@@ -6,6 +6,16 @@
   <title>墨迹智仿 · InkClone AI v4.4 GPU 神经克隆版 — 官方网站（原创作者：岁月在天河）</title>
   <link rel="icon" href="./favicon.ico" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    /* ============================================================
+     * 收款入口：把爱发电主页/商品页链接填在这里（官网与在线工坊共用）。
+     * 用户点「购买」→ 打开这个页面付款 → 回到软件粘贴订单号激活。
+     * ============================================================ */
+    window.INKCLONE_SHOP_URL = "https://afdian.com/a/inkclone";
+    /* 本页部署在 GitHub Pages 上没有授权后端，标记为静态站：
+       购买按钮直接跳爱发电，不再弹出无法激活的收银台。 */
+    window.INKCLONE_STATIC_SITE = true;
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Liu+Jian+Mao+Cao&family=Long+Cang&family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@300;400;500;600;700&family=Noto+Serif+SC:wght@500;600;700;900&family=Zhi+Mang+Xing&display=swap" rel="stylesheet" />
@@ -512,7 +522,7 @@
         <div class="text-center max-w-2xl mx-auto space-y-2">
           <span class="text-xs font-bold uppercase tracking-widest" style="color: var(--accent-vermilion);">Pricing · 人民币透明定价</span>
           <h2 class="font-serif-cn text-3xl sm:text-4xl font-bold">一杯咖啡钱，永久复刻你的个人手写体</h2>
-          <p class="text-sm text-muted">所有功能严格按会员等级实时生效 · 无隐性扣费 · 开通即刻解锁对应权限（支持微信/支付宝及体验码激活）。</p>
+          <p class="text-sm text-muted">所有功能严格按会员等级实时生效 · 无隐性扣费 · 在爱发电完成付款后，把订单号粘贴回软件即可激活（支持微信 / 支付宝）。</p>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
@@ -568,7 +578,7 @@
                 <li class="flex items-center gap-2"><span style="color: var(--accent-emerald);">✓</span> 2x 无水印 PNG / <strong>矢量 SVG</strong> / 手机实拍光影 / 篆刻印章</li>
               </ul>
             </div>
-            <button onclick="openMembershipModal('creator')" data-plan-cta="creator" class="w-full py-3 rounded-2xl btn-vermilion text-sm font-bold shadow-md">¥24.9 抢购永久 Pro（原价 ¥199）→</button>
+            <button onclick="startPurchase('creator')" data-plan-cta="creator" class="w-full py-3 rounded-2xl btn-vermilion text-sm font-bold shadow-md">¥24.9 抢购永久 Pro（原价 ¥199）→</button>
           </div>
 
           <!-- 全能会员 Pro（亲民订阅 ¥6.8/月 · 包年 ¥29.9） -->
@@ -592,11 +602,40 @@
               </ul>
             </div>
             <div class="grid grid-cols-2 gap-2">
-              <button onclick="openMembershipModal('pro_month')" data-plan-cta="pro_month" class="py-3 rounded-2xl btn-ink text-xs sm:text-sm font-bold">¥6.8 / 月开通</button>
-              <button onclick="openMembershipModal('pro_year')" data-plan-cta="pro_year" class="py-3 rounded-2xl btn-ghost text-xs sm:text-sm font-bold">¥29.9 / 年卡</button>
+              <button onclick="startPurchase('pro_month')" data-plan-cta="pro_month" class="py-3 rounded-2xl btn-ink text-xs sm:text-sm font-bold">¥6.8 / 月开通</button>
+              <button onclick="startPurchase('pro_year')" data-plan-cta="pro_year" class="py-3 rounded-2xl btn-ghost text-xs sm:text-sm font-bold">¥29.9 / 年卡</button>
             </div>
           </div>
         </div>
+
+        <!-- 购买与激活 3 步说明：爱发电下单 → 复制订单号 → 回软件粘贴激活 -->
+        <div class="rounded-2xl border px-5 py-4 flex flex-col md:flex-row items-start md:items-center gap-4" style="border-color: var(--border-ink); background: rgba(27,122,90,0.05);">
+          <div class="text-2xl shrink-0">🧾</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 flex-1 text-xs">
+            <div>
+              <strong>① 在爱发电下单</strong>
+              <p class="text-muted mt-0.5">微信 / 支付宝均可，个人创作者收款，无需营业执照。</p>
+            </div>
+            <div>
+              <strong>② 复制订单号</strong>
+              <p class="text-muted mt-0.5">付款成功页会显示一串纯数字「订单号」，复制它。</p>
+            </div>
+            <div>
+              <strong>③ 回软件粘贴激活</strong>
+              <p class="text-muted mt-0.5">客户端「会员中心」粘贴订单号即绑定本机，换电脑可一键解绑。</p>
+            </div>
+          </div>
+          <a id="pricing-shop-link" href="#" target="_blank" rel="noopener"
+             class="px-4 py-2 rounded-xl btn-ink text-xs font-bold shrink-0">去爱发电购买 →</a>
+        </div>
+        <script>
+          (function () {
+            var el = document.getElementById('pricing-shop-link');
+            var url = (window.INKCLONE_SHOP_URL || '').trim();
+            if (!el) return;
+            if (url) { el.href = url; } else { el.style.display = 'none'; }
+          })();
+        </script>
 
         <!-- 底部 B 端批量感谢卡 & API 调试工作台横幅 -->
         <div class="surface-card rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6" style="background: linear-gradient(135deg, var(--bg-surface) 0%, var(--bg-subtle) 100%);">

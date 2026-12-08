@@ -33,6 +33,10 @@
     creator_regular_price: 199.0,
     selectedCheckoutPlan: 'creator',
     payMethod: 'wechat',
+    shop_url: window.INKCLONE_SHOP_URL || '',
+    license: null,
+    // 纯静态站点（官网）由页面显式声明；桌面端/本地工坊没有这个标记
+    staticSite: Boolean(window.INKCLONE_STATIC_SITE),
   };
 
   window.MEMBERSHIP_STATE = MEM;
@@ -96,10 +100,18 @@
   async function syncMembershipFromServer() {
     try {
       const res = await fetch('/api/membership/status');
-      if (!res.ok) return;
+      if (!res.ok) {
+        MEM.staticSite = true;
+        updateMembershipUI();
+        return;
+      }
       const data = await res.json();
       applyMembershipPayload(data);
-    } catch (_) {}
+    } catch (_) {
+      // 纯静态站点（GitHub Pages 官网）：没有后端，只能引导去爱发电下单
+      MEM.staticSite = true;
+      updateMembershipUI();
+    }
   }
 
   function applyMembershipPayload(data) {
@@ -114,6 +126,8 @@
     if (data.promo_expires_at) MEM.promo_expires_at = data.promo_expires_at;
     if (data.creator_live_price) MEM.creator_live_price = data.creator_live_price;
     if (data.creator_regular_price) MEM.creator_regular_price = data.creator_regular_price;
+    if (data.shop_url) MEM.shop_url = data.shop_url;
+    if (data.license) MEM.license = data.license;
 
     // Enforce free-tier defaults when downgraded to free
     if (!hasPerm('allow_seal') && state.seal) {
@@ -136,9 +150,59 @@
     }
 
     updateMembershipUI();
+    updateLicenseStatusLine();
     if (typeof renderStudio === 'function' && state.appView === 'studio' && state.currentStage === 3) {
       renderStudio();
     }
+  }
+
+  // 1.5 云端授权状态行（会员中心里给用户看的唯一真相）
+  function updateLicenseStatusLine() {
+    const box = document.getElementById('mem-license-status');
+    if (!box) return;
+    const lic = MEM.license || {};
+    const devLine = lic.device_id
+      ? `<div class="text-[10px] opacity-80 mt-1 font-mono">本机设备 ID：${lic.device_id.slice(0, 16)}…</div>`
+      : '';
+
+    const line = (text, color) => {
+      box.style.color = color || 'var(--text-muted, #6b7280)';
+      box.innerHTML = text + devLine;
+    };
+
+    if (lic.active) {
+      const left = lic.expires_at
+        ? `有效期至 ${new Date(lic.expires_at * 1000).toLocaleDateString()}（剩余 ${lic.days_left} 天）`
+        : '永久有效（买断）';
+      const codeTxt = lic.code ? `激活码 ${lic.code}` : '';
+      const planTxt = lic.plan_name || MEM.plan_name;
+      const maxDev = lic.max_devices ? ` · 可绑 ${lic.max_devices} 台` : '';
+      let extra = '';
+      if (lic.grace) {
+        extra = `<div class="mt-1" style="color:var(--accent-vermilion);">⚠ 当前离线：授权复检将在宽限期内（还剩 ${lic.grace_days_left} 天）自动重试，请尽快联网。</div>`;
+      }
+      line(
+        `✓ 已激活 · <strong>${planTxt}</strong> · ${left}${maxDev}` +
+          (codeTxt ? `<div class="text-[10px] opacity-80 mt-0.5 font-mono">${codeTxt}</div>` : '') +
+          extra,
+        'var(--accent-emerald)'
+      );
+      return;
+    }
+
+    const reason = lic.reason || 'NOT_ACTIVATED';
+    const messages = {
+      NOT_CONFIGURED: '授权服务器地址尚未配置（开发者：licensing/config.py 的 DEFAULT_API_BASE_URL，或 %APPDATA%\\InkCloneAI\\license_api.txt）',
+      NOT_ACTIVATED: '尚未激活：在爱发电完成付款后，把订单号粘贴到上面即可自动激活',
+      OFFLINE: '上次联网校验失败，且已超过 3 天宽限期，请联网后重试',
+      GRACE_EXPIRED: '离线宽限期已用完，请联网后重新校验授权',
+      EXPIRED: '授权已到期，请前往爱发电续费后重新激活',
+      DEVICE_NOT_BOUND: '本机未绑定该授权（可能已被解绑），请重新激活',
+      LICENSE_REVOKED: '该授权已被停用，请联系作者',
+      INVALID_CODE: '激活码或订单号不存在，请检查是否复制完整',
+      CLOCK_ROLLBACK: '检测到系统时间异常（被往回调过），请校准时间后联网复检',
+    };
+    line(`🔒 ${messages[reason] || '未激活'}`, 'var(--accent-vermilion)');
   }
 
   // 2. Inject Topbar Membership Pill + Stage 3 Free Limit Banner + Lock Badges
@@ -148,7 +212,7 @@
     const btn = document.createElement('button');
     btn.id = 'membership-status-pill';
     btn.className = 'px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all shrink-0';
-    btn.onclick = () => openMembershipModal(MEM.tier === 'free' ? 'creator' : 'pro_month');
+    btn.onclick = () => window.startPurchase(MEM.tier === 'free' ? 'creator' : 'pro_month');
     rightActions.insertBefore(btn, rightActions.firstChild);
   }
 
@@ -329,6 +393,13 @@
       checkoutBox.classList.add('hidden');
       planCards.classList.add('opacity-50', 'pointer-events-none');
       if (planDesc) planDesc.classList.add('hidden');
+      const validityEl = document.getElementById('mem-lifetime-validity');
+      if (validityEl) validityEl.textContent = MEM.validity_label || '永久有效（买断）';
+      const codeEl = document.getElementById('mem-lifetime-code');
+      if (codeEl) {
+        const code = (MEM.license && MEM.license.code) || '';
+        codeEl.textContent = code ? `激活码 ${code}` : '';
+      }
     } else {
       lifetimeBanner.classList.add('hidden');
       checkoutBox.classList.remove('hidden');
@@ -361,8 +432,9 @@
         <div id="mem-lifetime-owned-banner" class="hidden rounded-2xl p-5 border-2 text-center space-y-2" style="background:linear-gradient(135deg, rgba(184,59,42,0.08), rgba(217,119,6,0.08)); border-color:var(--accent-vermilion);">
           <div class="text-3xl">👑</div>
           <h4 class="font-serif-cn text-base sm:text-lg font-bold" style="color:var(--accent-vermilion);">您已尊享「终身全能 Pro 会员」</h4>
-          <p class="text-xs font-semibold">当前有效期：<span class="font-mono px-2 py-0.5 rounded-md text-white" style="background:var(--accent-vermilion);">99年365天</span></p>
+          <p class="text-xs font-semibold">当前有效期：<span id="mem-lifetime-validity" class="font-mono px-2 py-0.5 rounded-md text-white" style="background:var(--accent-vermilion);">99年365天</span></p>
           <p class="text-xs text-muted leading-relaxed">已永久解锁全部 Pro 高阶功能（36/64/100字建模、5视角 TTA 识字、GPU 风格合成、LaTeX 公式、光影、SVG 与 CRC32 水印），系统已锁定月卡与年卡入口，防止重复付费。</p>
+          <p id="mem-lifetime-code" class="text-[11px] text-muted font-mono"></p>
         </div>
 
         <!-- 3 套亲民人民币方案卡片（24小时买断锚点定价） -->
@@ -406,39 +478,49 @@
 
         <div id="mem-plan-desc" class="text-xs subtle-box rounded-xl px-3.5 py-2.5 text-muted"></div>
 
-        <!-- 模拟收银台：微信支付 / 支付宝 + 二维码 + 一键模拟付款 -->
-        <div id="mem-checkout-cashier-box" class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center subtle-box rounded-2xl p-4">
-          <div class="sm:col-span-5 flex flex-col items-center gap-2">
-            <div class="bg-white p-2 rounded-xl border shadow-xs">
-              <canvas id="memQrCanvas" width="132" height="132" class="block"></canvas>
+        <!-- 本机授权状态（无论免费/Pro 都显示，方便解绑换机与排查） -->
+        <div id="mem-license-panel" class="rounded-2xl border p-3 space-y-1.5" style="border-color:var(--border-ink); background:rgba(27,122,90,0.04);">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold">本机授权（云端校验）</span>
+            <div class="flex items-center gap-3 text-[11px]">
+              <button type="button" id="btn-license-refresh" class="text-muted hover:underline">↻ 刷新</button>
+              <button type="button" id="btn-license-unbind" class="text-muted hover:underline">解绑本机</button>
             </div>
-            <span id="mem-qr-caption" class="text-[11px] font-semibold" style="color:var(--accent-emerald);">微信扫码支付 ¥9.90 (CNY)</span>
           </div>
-          <div class="sm:col-span-7 space-y-3">
-            <div class="flex items-center gap-2">
-              <button type="button" id="pay-tab-wechat" class="flex-1 py-2 rounded-xl text-xs font-bold border">💚 微信支付</button>
-              <button type="button" id="pay-tab-alipay" class="flex-1 py-2 rounded-xl text-xs font-bold border">💙 支付宝</button>
-            </div>
-            <div class="flex items-baseline justify-between text-xs px-1">
-              <span class="text-muted">应付金额（人民币）：</span>
-              <strong id="mem-pay-amount" class="text-xl font-serif-cn font-black" style="color:var(--accent-vermilion);">¥9.90</strong>
-            </div>
-            <button type="button" id="btn-confirm-pay" class="w-full py-2.5 rounded-xl btn-vermilion text-xs sm:text-sm font-bold shadow-md">
-              ✓ 模拟支付成功 · 立即开通生效
+          <div id="mem-license-status" class="text-[11px] leading-relaxed">
+            本机设备 ID：<span class="font-mono" id="mem-device-id">—</span>
+          </div>
+        </div>
+
+        <!-- 爱发电下单 + 订单号激活（云端验真，本地收银台已下线） -->
+        <div id="mem-checkout-cashier-box" class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-start subtle-box rounded-2xl p-4">
+          <div class="sm:col-span-5 flex flex-col items-center gap-2 text-center">
+            <div class="text-3xl">🧾</div>
+            <div class="text-xs font-bold">第 1 步 · 在爱发电完成付款</div>
+            <button type="button" id="btn-open-shop" class="w-full py-2.5 rounded-xl btn-vermilion text-xs sm:text-sm font-bold shadow-md">
+              ↗ 打开爱发电 · 购买「<span id="mem-shop-plan">终身全能 Pro</span>」
             </button>
             <div class="text-[10px] text-muted leading-relaxed">
-              注：当前为本地演示版收银台，点击上方按钮将写入本地真实订单并立即解锁前后端全部受限接口（生产环境可直接替换为微信/支付宝官方 Native Pay 回调）。
+              个人创作者免营业执照收款，支持微信 / 支付宝。<br>付款成功后复制页面上的「订单号」。
+            </div>
+          </div>
+          <div class="sm:col-span-7 space-y-2.5">
+            <label class="text-[11px] font-bold text-muted">第 2 步 · 粘贴爱发电订单号（或售后补发的激活码）</label>
+            <input type="text" id="mem-order-input" autocomplete="off" spellcheck="false"
+                   placeholder="如 2026120912345678901234567 或 INK-XXXX-XXXX-XXXX"
+                   class="w-full px-3 py-2.5 rounded-xl subtle-box text-xs font-mono focus:outline-none" />
+            <button type="button" id="btn-license-activate" class="w-full py-2.5 rounded-xl btn-ink text-xs sm:text-sm font-bold">
+              ✓ 验证并激活本机
+            </button>
+            <div class="text-[10px] text-muted leading-relaxed">
+              订单号会发给授权服务器反查爱发电订单并绑定本机硬件，全程不经过第三方；断网后仍有 3 天离线宽限。
             </div>
           </div>
         </div>
 
-        <!-- 兑换码激活 & 测试切回免费版 -->
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t text-xs" style="border-color:var(--border-ink);">
-          <div class="flex items-center gap-1.5">
-            <input type="text" id="mem-redeem-input" placeholder="体验码：INK249 / INKPRO / INKYEAR" class="w-56 px-2.5 py-1.5 rounded-xl subtle-box text-xs focus:outline-none" />
-            <button type="button" id="btn-redeem-code" class="px-3 py-1.5 rounded-xl btn-ink text-xs font-semibold">兑换激活</button>
-          </div>
-          <button type="button" id="btn-reset-free" class="text-[11px] text-muted hover:underline">切回免费体验版（测试功能锁）</button>
+        <!-- 调试用：清空本机授权缓存 -->
+        <div class="flex flex-wrap items-center justify-end gap-2 pt-1 border-t text-xs" style="border-color:var(--border-ink);">
+          <button type="button" id="btn-reset-free" class="text-[11px] text-muted hover:underline">清空本机授权缓存（测试功能锁）</button>
         </div>
       </div>
     `;
@@ -450,59 +532,109 @@
     modal.querySelectorAll('.mem-plan-opt').forEach((btn) => {
       btn.addEventListener('click', () => selectCheckoutPlan(btn.dataset.pickPlan));
     });
-    document.getElementById('pay-tab-wechat').onclick = () => selectPayMethod('wechat');
-    document.getElementById('pay-tab-alipay').onclick = () => selectPayMethod('alipay');
+    const on = (id, evt, fn) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener(evt, fn);
+      return el;
+    };
 
-    document.getElementById('btn-confirm-pay').onclick = async () => {
-      const btn = document.getElementById('btn-confirm-pay');
-      btn.disabled = true;
-      btn.textContent = '⏳ 正在核验订单并下发权益...';
+    // 打开爱发电商品页：桌面端由后端用系统浏览器打开，网页端退回 window.open
+    on('btn-open-shop', 'click', async () => {
+      const plan = MEM.selectedCheckoutPlan || 'creator';
+      let url = MEM.shop_url || window.INKCLONE_SHOP_URL || '';
       try {
-        const res = await fetch('/api/membership/checkout', {
+        const res = await fetch(`/api/membership/open-shop?plan=${encodeURIComponent(plan)}`, { method: 'POST' });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.shop_url) url = data.shop_url;
+        }
+      } catch (_) {}
+      if (!url) {
+        showToast('尚未配置爱发电商品页地址（licensing/config.py 的 DEFAULT_SHOP_URL）', 'warn');
+        return;
+      }
+      try {
+        window.open(url, '_blank');
+      } catch (_) {
+        showToast(`请手动打开：${url}`, 'info');
+      }
+      showToast('付款完成后，把爱发电页面上的订单号粘贴回这里即可激活', 'info');
+    });
+
+    // 订单号 / 激活码 -> 云端验真 + 绑定本机
+    const doActivate = async () => {
+      const input = document.getElementById('mem-order-input');
+      const btn = document.getElementById('btn-license-activate');
+      const code = (input?.value || '').trim();
+      if (!code) {
+        showToast('请先粘贴爱发电订单号或激活码', 'warn');
+        input?.focus();
+        return;
+      }
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '⏳ 正在向爱发电核验订单…';
+      }
+      try {
+        const res = await fetch('/api/license/activate', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ plan_id: MEM.selectedCheckoutPlan, pay_method: MEM.payMethod }),
+          body: JSON.stringify({ code }),
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || '开通失败');
+        if (!res.ok) throw new Error(data.detail || '激活失败');
         applyMembershipPayload(data);
-        modal.classList.add('hidden');
-        showToast(`🎉 开通成功！欢迎成为「${data.plan_name}」，对应功能已全部实时解锁`, 'success');
+        if (input) input.value = '';
+        showToast(`🎉 激活成功！当前身份：${data.plan_name} · ${data.validity_label}`, 'success');
       } catch (err) {
-        showToast(err.message, 'warn');
+        showToast(err.message || '激活失败', 'warn');
       } finally {
-        btn.disabled = false;
-        btn.textContent = '✓ 模拟支付成功 · 立即开通生效';
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = '✓ 验证并激活本机';
+        }
       }
     };
+    on('btn-license-activate', 'click', doActivate);
+    on('mem-order-input', 'keydown', (e) => {
+      if (e.key === 'Enter') doActivate();
+    });
 
-    document.getElementById('btn-redeem-code').onclick = async () => {
-      const code = document.getElementById('mem-redeem-input').value.trim();
-      if (!code) { showToast('请输入兑换码（如 INK99 或 INKPRO）', 'warn'); return; }
+    on('btn-license-refresh', 'click', async () => {
       try {
-        const res = await fetch('/api/membership/checkout', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ redeem_code: code }),
-        });
+        const res = await fetch('/api/license/refresh', { method: 'POST' });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || '兑换失败');
-        applyMembershipPayload(data);
-        document.getElementById('mem-redeem-input').value = '';
-        modal.classList.add('hidden');
-        showToast(`✓ 兑换成功！当前身份：${data.plan_name}`, 'success');
+        if (res.ok) {
+          applyMembershipPayload(data);
+          showToast(data.tier === 'pro' ? '✓ 授权有效，已刷新' : '授权校验未通过，请看下方提示', data.tier === 'pro' ? 'success' : 'warn');
+        } else {
+          showToast(data.detail || '刷新失败', 'warn');
+        }
       } catch (err) {
-        showToast(err.message, 'warn');
+        showToast('网络异常，已保留离线宽限', 'warn');
       }
-    };
+    });
+
+    on('btn-license-unbind', 'click', async () => {
+      if (!confirm('确定解绑本机吗？解绑后本机将回到免费版，可在另一台电脑上激活（同一激活码受设备数上限限制）。')) return;
+      try {
+        const res = await fetch('/api/license/deactivate', { method: 'POST' });
+        const data = await res.json();
+        if (res.ok) {
+          applyMembershipPayload(data);
+          showToast('已解绑本机', 'info');
+        }
+      } catch (_) {
+        showToast('解绑失败，请检查网络', 'warn');
+      }
+    });
 
     document.getElementById('btn-reset-free').onclick = async () => {
       const res = await fetch('/api/membership/reset', { method: 'POST' });
       if (res.ok) {
         const data = await res.json();
         applyMembershipPayload(data);
-        modal.classList.add('hidden');
-        showToast('已切换回「免费体验版」，付费功能锁与体验水印已生效', 'info');
+        showToast('已清空本机授权缓存（重启软件后会从云端恢复，不会真正退订）', 'info');
       }
     };
   }
@@ -566,8 +698,13 @@
       b.style.borderColor = active ? 'var(--accent-vermilion)' : 'var(--border-ink)';
       b.style.background = active ? 'rgba(184,59,42,0.06)' : 'var(--bg-surface)';
     });
-    document.getElementById('mem-plan-desc').textContent = `权益说明：${meta.desc}`;
-    document.getElementById('mem-pay-amount').textContent = `${meta.price} 元`;
+    document.getElementById('mem-plan-desc').textContent =
+      `权益说明：${meta.desc}（价格以爱发电商品页为准）`;
+    const payAmount = document.getElementById('mem-pay-amount');
+    if (payAmount) payAmount.textContent = `${meta.price} 元`;
+    const shopPlan = document.getElementById('mem-shop-plan');
+    if (shopPlan) shopPlan.textContent = meta.name || planId;
+    updateLicenseStatusLine();
     selectPayMethod(MEM.payMethod);
   }
 
@@ -612,7 +749,27 @@
     window.__promoTickHandle = setInterval(tick, 1000);
   }
 
+  // 统一购买入口：有后端（客户端 / 在线工坊）→ 会员中心；纯静态官网 → 直接去爱发电下单
+  window.startPurchase = function startPurchase(planId = 'creator') {
+    const plan = ['creator', 'pro_month', 'pro_year'].includes(planId) ? planId : 'creator';
+    const url = (MEM.shop_url || window.INKCLONE_SHOP_URL || '').trim();
+    if (MEM.staticSite) {
+      if (!url) {
+        showToast('尚未配置爱发电商品页（index.html 里的 window.INKCLONE_SHOP_URL）', 'warn');
+        return;
+      }
+      window.open(url, '_blank', 'noopener');
+      showToast('付款成功后复制页面上的「订单号」，回到桌面客户端 → 会员中心 → 粘贴即可激活', 'info');
+      return;
+    }
+    openMembershipModal(plan);
+  };
+
   window.openMembershipModal = function openMembershipModal(planId = 'creator', reasonText = '') {
+    // 纯静态官网没有授权后端，点了也只能干瞪眼 → 统一改成「去爱发电下单」
+    if (MEM.staticSite) {
+      return window.startPurchase(planId);
+    }
     injectMembershipModal();
     if (MEM.is_lifetime && (planId === 'pro_month' || planId === 'pro_year')) {
       showToast('您已是终身永久 Pro 会员（有效期 99年365天），无需再购买月卡或年卡！', 'info');
